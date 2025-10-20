@@ -1,22 +1,22 @@
 package calculator;
+
 import java.io.*;
 import java.net.Socket;
-import java.net.UnknownHostException;
 import java.util.Scanner;
 
 public class MainApp {
-    public static void main(String[] args){
+    public static void main(String[] args) {
         System.out.println("Подключаюсь к серверу...");
-        try(Socket socket = new Socket("localhost", 8810)) {
+
+        try (Socket socket = new Socket("localhost", 8810);
+             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+             BufferedWriter out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+             Scanner scanner = new Scanner(System.in)) {
+
             System.out.println("Соединение установлено!");
+            System.out.println(in.readLine());
 
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            BufferedWriter out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
-            Scanner scanner = new Scanner(System.in);
-
-            String existOperatons = in.readLine();
-            System.out.println(existOperatons);
-
+            // Ввод данных пользователем
             System.out.print("Введите первое число: ");
             double a = scanner.nextDouble();
 
@@ -26,19 +26,17 @@ public class MainApp {
             System.out.print("Введите операцию (+, -, *, /): ");
             String operation = scanner.next();
 
+            // Отправляем запрос серверу
             String request = a + " " + operation + " " + b;
             out.write(request + "\n");
             out.flush();
 
+            // Получаем ответ от сервера
             String response = in.readLine();
-            System.out.println("Ответ сервера: " + response);
+            System.out.println(response);
 
-        } catch (UnknownHostException e) {
-            throw new RuntimeException(e);
         } catch (IOException e) {
-            throw new RuntimeException(e);
-        } ;
-
+            System.err.println("Ошибка клиента: " + e.getMessage());
+        }
     }
-
 }
